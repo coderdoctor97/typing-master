@@ -199,6 +199,10 @@ Generate ${modeDescription} using ONLY vocabulary derivable from the above seed.
     throw new Error('Could not parse API response as JSON. Check that the base URL points to the correct endpoint.');
   }
 
+  // ── DEBUG LOGGING ────────────────────────────────────────────────────────
+  // This will print the raw API response to your browser's developer console
+  console.log("RAW API RESPONSE:", data);
+
   const text = extractText(data, isAnthropic);
   if (!text) {
     throw new Error('API returned an empty response. Try regenerating or check your model settings.');
