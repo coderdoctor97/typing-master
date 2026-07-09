@@ -1,1 +1,9 @@
 @import "tailwindcss";
+/* (in your globals or index.css) */
+@keyframes fadein {
+  0% { opacity: 0; transform: translateY(16px);}
+  100% { opacity: 1; transform: none;}
+}
+.animate-fadein {
+  animation: fadein 0.5s cubic-bezier(.32,2,.55,.27) 1;
+}
