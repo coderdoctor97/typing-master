@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import type { PracticeMode, TimerOption, PassageLength, SessionResult, LiveStats } from './types';
 import { loadSettings, saveSettings, loadTheme, saveTheme, loadLastSeed, saveLastSeed } from './utils/storage';
 import { generateContent } from './utils/api';
@@ -53,7 +53,6 @@ export default function App() {
   // -- Settings, theme, mobile --
   const [theme, setTheme] = useState<'dark' | 'light'>(loadTheme);
   const [settings, setSettings] = useState<ApiSettings>(loadSettings);
-  // Example: store sound setting in localstorage if desired
   const [sound, setSound] = useState<SoundSetting>(() => {
     try { return localStorage.getItem('seedtype_sound') !== 'false'; }
     catch { return true; }
@@ -216,7 +215,7 @@ export default function App() {
           onClose={() => setShowSettings(false)}
           theme={theme}
         >
-          {/* Optional: Toggle for sound */}
+          {/* Sound effects toggle */}
           <div className="flex items-center gap-2 mt-4 text-xs">
             <span>Sound effects</span>
             <input
@@ -276,7 +275,6 @@ export default function App() {
                 </svg>
               )}
             </button>
-
             {/* Settings */}
             <button
               onClick={() => setShowSettings(true)}
@@ -306,19 +304,21 @@ export default function App() {
           />
         )}
 
-        {/* Setup */}
+        {/* Setup phase (just as in your original code) */}
         {phase === 'setup' && (
-        /* ...the same as your code... */
-        // For brevity, keep previous setup UI -- unchanged unless you ask for specific changes!
-        /* ... */
-        )}
+          <div className={`rounded-2xl border p-5 flex flex-col gap-5 ${surface}`}>
+            <div>
+              <h1 className={`text-lg font-semibold ${textPrimary}`}>Configure Practice</h1>
+              <p className={`text-sm mt-0.5 ${textSecondary}`}>
+                Enter seed letters or words. The AI will generate practice content using ONLY vocabulary built from them.
+              </p>
+            </div>
 
-        {/* Practicing */}
-        {phase === 'practicing' && (
-          <div className={`rounded-2xl border p-5 flex flex-col gap-4 ${surface}`}>
-            {/* Practice header */}
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className={`text-xs font-medium ${textSecondary}`}>
-                  {mode === 'word' ? 'Word-by-word' : 'Passage'} &middot; seed: &ldquo;{seedInput.trim()}&rdquo;
-                  {effectiveTimerSeconds > 0 ? ` &middot; ${effectiveTimerSeconds}s` :
+            {/* Seed input */}
+            <div className="flex flex-col gap-1.5">
+              <label className={`text-sm font-medium ${textSecondary}`}>Seed Letters / Words</label>
+              <input
+                type="text"
+                value={seedInput}
+                onChange={(e) => setSeedInput(e.target.value)}
+                on
