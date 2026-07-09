@@ -39,6 +39,7 @@ const beep = (freq = 400, duration = 60, gain = 0.09) => {
   o.stop(ctx.currentTime + duration / 1000);
   o.onended = () => ctx.close();
 };
+
 const doSound = (type: 'ok' | 'bad' | 'finish') => {
   if (type === 'ok') return beep(650, 40, 0.04);
   if (type === 'bad') return beep(180, 90, 0.09);
@@ -303,7 +304,7 @@ export default function App() {
 
         {/* SETUP PHASE */}
         {phase === 'setup' && (
-          <div className={`rounded-2xl border p-5 flex flex-col gap-5 ${surface}`}>
+          <div className={`rounded-2xl border p-5 flex flex-col gap-6 ${surface}`}>
             <div>
               <h1 className={`text-lg font-semibold ${textPrimary}`}>Configure Practice</h1>
               <p className={`text-sm mt-0.5 ${textSecondary}`}>
@@ -324,4 +325,119 @@ export default function App() {
                 placeholder="e.g.  aeiou  or  star  or  home run"
                 className={`rounded-xl border px-4 py-3 text-base outline-none transition-colors ${inputCls}`}
               />
-              <p className={`text-xs ${isDark ? 'text-zinc-
+              {/* FIXED LINE */}
+              <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                Separate letters/words with spaces to set constraints.
+              </p>
+            </div>
+
+            {/* Timer Options */}
+            <div className="flex flex-col gap-1.5">
+              <label className={`text-sm font-medium ${textSecondary}`}>Duration</label>
+              <div className="flex flex-wrap gap-2">
+                {TIMER_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.label}
+                    onClick={() => setTimerOption(opt.value)}
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      timerOption === opt.value
+                        ? 'bg-indigo-600 text-white'
+                        : isDark
+                          ? 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                          : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {timerOption === 'custom' && (
+                <input
+                  type="number"
+                  value={customTimer}
+                  onChange={(e) => setCustomTimer(e.target.value)}
+                  placeholder="Seconds"
+                  className={`mt-2 w-32 rounded-xl border px-3 py-2 text-sm outline-none transition-colors ${inputCls}`}
+                />
+              )}
+            </div>
+
+            {/* Passage Length Options (Only visible in Passage mode) */}
+            {mode === 'passage' && (
+              <div className="flex flex-col gap-1.5">
+                <label className={`text-sm font-medium ${textSecondary}`}>Passage Length</label>
+                <div className="flex flex-wrap gap-2">
+                  {PASSAGE_LENGTHS.map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setPassageLength(opt.value)}
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                        passageLength === opt.value
+                          ? 'bg-indigo-600 text-white'
+                          : isDark
+                            ? 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
+                            : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Action Buttons & Warnings */}
+            <div className="mt-2">
+              <button
+                onClick={() => handleGenerate()}
+                disabled={isGenerating || !seedInput.trim()}
+                className={`w-full py-3 rounded-xl font-bold text-white transition-all ${
+                  isGenerating || !seedInput.trim()
+                    ? 'bg-indigo-400 opacity-70 cursor-not-allowed'
+                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-sm'
+                }`}
+              >
+                {isGenerating ? 'Generating Content...' : 'Generate & Start'}
+              </button>
+              
+              {generateError && (
+                <div className="p-3 mt-4 rounded-lg bg-red-100 text-red-800 text-sm border border-red-200">
+                  {generateError}
+                </div>
+              )}
+              {validationWarning && (
+                <div className="p-3 mt-4 rounded-lg bg-yellow-100 text-yellow-800 text-sm border border-yellow-200">
+                  {validationWarning}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* PRACTICING PHASE */}
+        {phase === 'practicing' && (
+          <div className="w-full">
+            {mode === 'word' ? (
+              <WordMode
+                words={generatedWords}
+                timerSeconds={effectiveTimerSeconds}
+                onSessionEnd={handleSessionEnd}
+                soundEnabled={sound}
+                doSound={doSound}
+              />
+            ) : (
+              <PassageMode
+                passage={generatedPassage}
+                timerSeconds={effectiveTimerSeconds}
+                onSessionEnd={handleSessionEnd}
+                soundEnabled={sound}
+                doSound={doSound}
+              />
+            )}
+          </div>
+        )}
+
+      </main>
+    </div>
+  );
+}
