@@ -8,7 +8,6 @@ import WordMode from './components/WordMode';
 import PassageMode from './components/PassageMode';
 import ResultsScreen from './components/ResultsScreen';
 import type { ApiSettings } from './types';
-import { saveScore, getBestScore } from './utils/localScores';
 
 const TIMER_OPTIONS: { label: string; value: TimerOption }[] = [
   { label: '15s', value: 15 },
@@ -85,7 +84,6 @@ export default function App() {
     } else {
       document.documentElement.style.fontSize = "";
     }
-    // Clean up on unmount
     return () => { document.documentElement.style.fontSize = ""; };
   }, [phase]);
 
@@ -176,7 +174,6 @@ export default function App() {
       seedInput: seedInput.trim(),
       timerSeconds: effectiveTimerSeconds,
     });
-    // Save missed word/char array if available
     setMissedWords(missed || []);
     setPhase('results');
     if (sound) doSound("finish");
@@ -293,7 +290,7 @@ export default function App() {
       {/* Main content */}
       <main className="max-w-3xl mx-auto px-4 py-6 flex flex-col gap-6">
 
-        {/* Results */}
+        {/* RESULTS PHASE */}
         {phase === 'results' && sessionResult && (
           <ResultsScreen
             result={sessionResult}
@@ -304,7 +301,7 @@ export default function App() {
           />
         )}
 
-        {/* Setup phase (just as in your original code) */}
+        {/* SETUP PHASE */}
         {phase === 'setup' && (
           <div className={`rounded-2xl border p-5 flex flex-col gap-5 ${surface}`}>
             <div>
@@ -316,9 +313,15 @@ export default function App() {
 
             {/* Seed input */}
             <div className="flex flex-col gap-1.5">
-              <label className={`text-sm font-medium ${textSecondary}`}>Seed Letters / Words</label>
+              <label className={`text-sm font-medium ${textSecondary}`}>
+                Seed Letters / Words
+              </label>
               <input
                 type="text"
                 value={seedInput}
                 onChange={(e) => setSeedInput(e.target.value)}
-                on
+                onKeyDown={(e) => { if (e.key === 'Enter') handleGenerate(); }}
+                placeholder="e.g.  aeiou  or  star  or  home run"
+                className={`rounded-xl border px-4 py-3 text-base outline-none transition-colors ${inputCls}`}
+              />
+              <p className={`text-xs ${isDark ? 'text-zinc-
